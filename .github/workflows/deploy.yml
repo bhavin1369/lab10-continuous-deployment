@@ -1,30 +1,28 @@
-name: Deploy Website
+name: CI/CD with Slack Notification
 
 on:
   push:
     branches:
       - main
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
+      - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+      - name: Build Application
+        run: echo "Building application..."
 
-      - name: Upload website
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
+      - name: Deploy Application
+        run: echo "Deploying application..."
 
-      - name: Deploy to GitHub Pages
-        uses: actions/deploy-pages@v4
+      - name: Slack Notification
+        if: always()
+        run: |
+          curl -X POST \
+          -H 'Content-type: application/json' \
+          --data '{"text":"CI/CD Pipeline completed. Check GitHub Actions for execution details."}' \
+          "${{ secrets.SLACK_WEBHOOK_URL }}"
